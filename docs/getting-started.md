@@ -1,9 +1,9 @@
-# Getting Started with Agent Teams
+# Getting Started with AgentFleet
 
 A complete walkthrough — from downloading the project to running a multi-agent
 team that works on its own and asks you for help when it needs it.
 
-> **What this is.** Agent Teams runs a team of AI agents that collaborate on a
+> **What this is.** AgentFleet runs a team of AI agents that collaborate on a
 > shared project 24/7. Each agent can browse the web, run a terminal, write
 > files, and publish to real platforms. You watch and steer the whole team from
 > one web dashboard. This guide assumes you're comfortable with a terminal, API
@@ -35,13 +35,13 @@ Each path ends with the dashboard on **http://127.0.0.1:8000**.
 ### One line — macOS & Linux
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/CyberTron957/agent-teams/main/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/0xSHSH/agentfleet/main/install.sh)
 ```
 
 That clones the repo, sets up a local `.venv`, installs everything, fetches a
 browser, runs `hermes setup` if you don't already have a provider (40+ providers,
 incl. a custom / OpenAI-compatible endpoint), scaffolds a starter team, verifies
-with `agent-teams doctor`, and offers to start the dashboard. **Already have
+with `agentfleet doctor`, and offers to start the dashboard. **Already have
 `~/.hermes`?** It adopts your provider + keys and skips setup. Safe to re-run.
 *(Flags: `--no-run`, `--no-setup`, `--no-browser`, `--yes`.)*
 
@@ -54,7 +54,7 @@ Runs the agents *inside* the container (keeping their terminal access off your
 host); data persists in the `teams-data` volume.
 
 ```bash
-git clone <this-repo> agent-teams && cd agent-teams
+git clone https://github.com/0xSHSH/agentfleet.git agent-teams && cd agent-teams
 docker compose run --rm -e HERMES_HOME=/data/.hermes-shared teams hermes setup
 docker compose up --build
 ```
@@ -64,7 +64,7 @@ config on the volume, so it persists). Using a LiteLLM proxy or other
 OpenAI-compatible endpoint? Choose **custom** and enter its base URL + key (for
 one on your host, use `http://host.docker.internal:<port>`).
 
-> `agent-teams doctor` is the fastest way to diagnose a bad install — it checks
+> `agentfleet doctor` is the fastest way to diagnose a bad install — it checks
 > that Hermes imports, a model is configured (and reachable), Chromium is
 > available, and the Hermes compat seams hold, telling you exactly what to fix.
 
@@ -244,12 +244,12 @@ logins persist across restarts too.
 | Symptom | Fix |
 |---|---|
 | Dashboard loads but nothing works / 401s | `TEAMS_API_KEY` is set — enter it when prompted (or unset it for local use). |
-| "Hermes NOT importable" | `pip install hermes-agent`, or set `HERMES_AGENT_PATH`. Run `agent-teams doctor`. |
-| "LLM backend NOT reachable" | Re-run `hermes setup` (or `agent-teams doctor`) — check the provider key, and for a custom endpoint that its base URL serves the chosen model. |
+| "Hermes NOT importable" | `pip install hermes-agent`, or set `HERMES_AGENT_PATH`. Run `agentfleet doctor`. |
+| "LLM backend NOT reachable" | Re-run `hermes setup` (or `agentfleet doctor`) — check the provider key, and for a custom endpoint that its base URL serves the chosen model. |
 | Browser tools unavailable | `playwright install chromium` (or install Chrome). Everything else still works. |
 | Agent/Architect can't read a page or describes a URL wrongly | `web_extract` had no backend. Search works out of the box; for extract either configure a Hermes web backend (Firecrawl/Tavily/Exa) or install `pip install .[web]` (crawl4ai) for JS-heavy sites. A configured Hermes backend is always used as-is. |
 | Agents idle and doing nothing | Send a task, or mark the coordinator **autonomous** so it self-drives. |
 | Costs climbing fast | Set a per-team daily budget (§7). |
 
-Run `agent-teams doctor` whenever something's off — it pinpoints which of the
+Run `agentfleet doctor` whenever something's off — it pinpoints which of the
 three prerequisites (Hermes, LLM backend, Chromium) is the problem.

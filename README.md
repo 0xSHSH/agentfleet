@@ -1,30 +1,52 @@
-<img src="docs/brand/hero.svg" width="100%" alt="AgentFleet — one workspace for your self-hosted AI teams">
+<p align="center"><img src="docs/brand/hero.svg" width="100%" alt="AgentFleet — one workspace for self-hosted AI teams"></p>
 
-<p align="center"><b>AgentFleet by <a href="https://github.com/0xSHSH">Shanmukh Sharma</a></b><br>
-Build a team of AI specialists, follow their work and step in when they need a decision.</p>
+<p align="center"><strong>Give a team of AI specialists one brief. Follow every handoff, check costs and steer the work.</strong><br>
+Self-hosted with Python and Hermes · By <a href="https://github.com/0xSHSH">Shanmukh Sharma</a></p>
 
 <p align="center">
-<a href="#quickstart">Quickstart</a> · <a href="#a-first-mission">First mission</a> · <a href="#cli-reference">CLI</a> · <a href="#slash-commands">Commands</a> · <a href="https://github.com/0xSHSH/agentfleet/releases">Downloads</a> · <a href="LICENSE">MIT</a>
+<a href="https://github.com/0xSHSH/agentfleet/actions/workflows/import.yml"><img alt="Build and tests" src="https://github.com/0xSHSH/agentfleet/actions/workflows/import.yml/badge.svg?branch=main"></a>
+<a href="https://github.com/0xSHSH/agentfleet/releases/tag/v0.6.0-preview.2"><img alt="Preview 2" src="https://img.shields.io/badge/release-preview_2-988bff?style=flat-square"></a>
+<img alt="Python 3.11 or newer" src="https://img.shields.io/badge/python-3.11%2B-65d9d2?style=flat-square">
+<a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-86bfff?style=flat-square"></a>
 </p>
 
-## Meet your workspace
+<p align="center"><a href="#quickstart"><b>Quickstart</b></a> &nbsp; · &nbsp; <a href="#a-first-mission">First mission</a> &nbsp; · &nbsp; <a href="#slash-commands">Commands</a> &nbsp; · &nbsp; <a href="#faq">FAQ</a> &nbsp; · &nbsp; <a href="https://github.com/0xSHSH/agentfleet/releases/download/v0.6.0-preview.2/AgentFleet-Source.zip"><b>Download ZIP ↓</b></a></p>
 
-![AgentFleet local workspace entry screen](docs/screens/desktop.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screens/light-desktop.png">
+  <img src="docs/screens/desktop.png" alt="Open an AgentFleet workspace with a local browser profile" width="100%">
+</picture>
 
-AgentFleet runs a Python server on your machine. The dashboard connects to that server and Hermes runs the individual agents. Your choice of model provider determines where prompts go and how much they cost.
+## What happens after you hand off a task?
 
-| Team directory | Mobile workspace |
-|:--|:--|
-| <img width="640" src="docs/screens/teams-desktop.png" alt="Searchable team directory with sample teams"> | <img width="195" src="docs/screens/mobile.png" alt="Mobile profile screen"> |
+Imagine a new contributor hits a broken setup step. Give the team one job — **turn the existing README into a tested onboarding guide**. Each specialist works in the same project directory. You can read the draft, see who is blocked and decide what gets published.
 
-Screenshots come from Chromium. The directory uses sample teams to demonstrate search and agent counts.
+![Example team handoff from researcher to writer to reviewer to you](docs/brand/handoff.svg)
 
-### What you can do
+| When you need to… | In AgentFleet |
+|---|---|
+| Split a brief into roles | Start with a template or describe the team to the Architect. |
+| Find a project in a busy workspace | Search team names and see the matching agent count as you type. |
+| Understand a stalled task | Open Advanced for the network graph, execution traces and human inbox. |
+| Correct course mid-run | Send `/steer Check the Linux instructions first` or use `/pause` to hold work. |
+| Review spending | Check `/usage` for estimated cost and set budget limits before a long run. |
 
-- **Build a team** from a template or describe the job to the Architect. Give each specialist a role and let them coordinate through a shared project directory.
-- **Find a team** by typing part of its name. The matching team and agent counts update as you type. Clear the search to see everyone again.
-- **Follow a run** through the live activity stream, messages, costs and human inbox. Open **Advanced** for the network graph and traces.
-- **Intervene** with a steering message, a pause or a stop. Use budget limits before you start a long run.
+## Inside the workspace
+
+![AgentFleet team directory in dark mode with three example teams](docs/screens/teams-desktop.png)
+
+The main dashboard opens in **dark mode**. Choose **Light** on the profile screen or in the navigation bar to switch. The browser remembers your preference. Advanced keeps its own dark interface.
+
+<details>
+<summary><b>Compare mobile themes and browse the team directory</b></summary>
+
+| Dark | Light | Team directory |
+|:---:|:---:|:---:|
+| ![Dark profile](docs/screens/mobile.png) | ![Light profile](docs/screens/light-mobile.png) | ![Mobile teams](docs/screens/teams-mobile.png) |
+
+</details>
+
+<sub>Captured in Chromium at desktop and phone widths. The directory uses sample teams. No paid model was called for these screenshots.</sub>
 
 ## Quickstart
 
@@ -53,6 +75,25 @@ Try a small task in a disposable project folder. Add a researcher, a writer and 
 > Read the README in the shared directory. List three setup steps a new contributor could misunderstand. Have the writer draft a shorter guide and the reviewer check every command against the source. Save the result as onboarding-draft.md. Do not publish it or change the source files.
 
 Watch the handoffs in Advanced. If the reviewer needs context, reply in the inbox. Inspect the draft and costs before starting another run. Agents can execute tools with your permissions, so keep sensitive files outside their workspace and use an isolated runtime for untrusted tasks.
+
+## Teams to try
+
+| Project | Specialists | First deliverable |
+|---|---|---|
+| Release preparation | Engineer, tester, technical writer | A changelog with a verification checklist |
+| Customer research | Analyst, researcher, editor | A memo with source links and open questions |
+| Content planning | Strategist, writer, fact checker | A draft calendar for human review |
+
+## FAQ
+
+**Where does the work run?**  
+AgentFleet runs a Python server on your machine. Hermes runs each specialist. Your configured provider determines where model requests go and how much they cost.
+
+**Can I explore without a provider key?**  
+You can inspect the UI and run the browser checks without a paid model. Real agent work needs a configured model backend. [Getting started](docs/getting-started.md) covers the setup flow.
+
+**Can I run this on a server?**  
+Yes. Review the [VPS guide](docs/deploy-vps.md) first. Keep the server private until you have configured authentication and HTTPS. The browser profile is local metadata.
 
 ## Troubleshooting
 

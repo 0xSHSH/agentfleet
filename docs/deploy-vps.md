@@ -1,6 +1,6 @@
-# Deploying Agent Teams on a VPS (or any always-on host)
+# Deploying AgentFleet on a VPS (or any always-on host)
 
-Agent Teams is built to run **24/7, unattended**. This guide covers a hardened
+AgentFleet is built to run **24/7, unattended**. This guide covers a hardened
 self-hosted setup. Read the threat model first — it determines everything else.
 
 ## Threat model (read this)
@@ -31,7 +31,7 @@ The image bundles Python, Hermes, Chromium and the dashboard, and runs the
 agents inside the container — so their terminal access is contained.
 
 ```bash
-git clone <repo> agent-teams && cd agent-teams
+git clone https://github.com/0xSHSH/agentfleet.git agent-teams && cd agent-teams
 cp .env.example .env
 # Edit .env:
 #   TEAMS_API_KEY=<a long random string>     → REQUIRED when exposed
