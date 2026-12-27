@@ -106,10 +106,10 @@ argument values — `/model <tab>` offers the models your provider actually serv
 `↑`/`↓` to move, `Tab`/`Enter` to accept, `Esc` to dismiss.
 
 **Command names match [Hermes'](https://github.com/NousResearch/hermes-agent) own
-CLI**, but where the two systems mean different things, **Agent Teams' meaning
+CLI**, but where the two systems mean different things, **AgentFleet' meaning
 wins** — you're driving a team, not a chat session:
 
-| Command | In Hermes' CLI | In Agent Teams |
+| Command | In Hermes' CLI | In AgentFleet |
 | ------- | -------------- | -------------- |
 | `/stop` | Kills background processes | Interrupts the agent's turn |
 | `/resume` | Resumes a saved session | Un-pauses a paused agent |
@@ -119,7 +119,7 @@ wins** — you're driving a team, not a chat session:
 | `/goal` | Hermes' standing-goal subsystem | A time-boxed directive |
 
 Some Hermes commands are intentionally **not** available: `/undo` and `/retry`
-need a transcript store Agent Teams doesn't have, `/title` is meaningless for
+need a transcript store AgentFleet doesn't have, `/title` is meaningless for
 long-lived named agents, and `/compress` would report success without actually
 shrinking an agent's context. A `/`-prefixed line that isn't a real command is
 rejected with a suggestion rather than forwarded to the model, so a typo can't

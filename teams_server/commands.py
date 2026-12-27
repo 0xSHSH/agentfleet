@@ -304,6 +304,9 @@ def _ensure_catalog() -> None:
     # Teams-native aliases resolve before any Hermes alias, so a future Hermes
     # release that adds an alias colliding with one of our names cannot hijack it.
     _BY_ALIAS = {a: c.name for c in _CATALOG for a in c.aliases}
+    # Keep the documented shorthand available without Hermes metadata.
+    if "queue" in _BY_NAME:
+        _BY_ALIAS.setdefault("q", "queue")
 
 
 def by_name() -> Dict[str, TeamsCommand]:
