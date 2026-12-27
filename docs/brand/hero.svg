@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="418" viewBox="0 0 1440 418">
+<title>AgentFleet — self-hosted AI teams</title>
+<defs><radialGradient id="sky" cx=".76" cy=".55" r=".68"><stop stop-color="#294970"/><stop offset=".48" stop-color="#191b43"/><stop offset="1" stop-color="#0b1326"/></radialGradient></defs>
+<rect width="1440" height="418" fill="url(#sky)" rx="32"/>
+<circle cx="690" cy="18" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="763" cy="35" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="836" cy="86" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="909" cy="171" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="982" cy="290" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1055" cy="64" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1128" cy="251" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1201" cy="93" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1274" cy="348" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1347" cy="258" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1420" cy="202" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="762" cy="180" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="835" cy="192" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="908" cy="238" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="981" cy="318" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1054" cy="53" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1127" cy="201" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1200" cy="383" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1273" cy="220" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1346" cy="91" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1419" cy="375" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="761" cy="314" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="834" cy="287" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="907" cy="294" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="980" cy="335" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1053" cy="31" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1126" cy="140" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1199" cy="283" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1272" cy="81" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1345" cy="292" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1418" cy="158" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="760" cy="58" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="833" cy="371" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="906" cy="339" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="979" cy="341" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1052" cy="377" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1125" cy="68" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1198" cy="172" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1271" cy="310" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1344" cy="103" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1417" cy="309" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="759" cy="170" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="832" cy="65" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="905" cy="373" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="978" cy="336" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1051" cy="333" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1124" cy="364" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1197" cy="50" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1270" cy="149" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1343" cy="282" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1416" cy="70" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="758" cy="271" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="831" cy="127" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="904" cy="396" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="977" cy="320" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1050" cy="278" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1123" cy="270" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1196" cy="296" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1269" cy="356" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1342" cy="71" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1415" cy="199" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="757" cy="361" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="830" cy="178" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="903" cy="29" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="976" cy="293" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1049" cy="212" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1122" cy="165" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1195" cy="152" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1268" cy="173" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1341" cy="228" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1414" cy="317" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="756" cy="61" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="829" cy="218" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="902" cy="30" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="975" cy="255" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1048" cy="135" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1121" cy="49" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1194" cy="376" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1267" cy="358" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1340" cy="374" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1413" cy="45" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="755" cy="129" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="828" cy="247" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="901" cy="20" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="974" cy="206" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1047" cy="47" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1120" cy="301" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1193" cy="210" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1266" cy="153" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1339" cy="130" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="1412" cy="141" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="754" cy="186" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="827" cy="265" r="2.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="900" cy="378" r="0.5" fill="#c2e7ff" opacity=".38"/>
+<circle cx="973" cy="146" r="1.5" fill="#c2e7ff" opacity=".38"/>
+<g transform="rotate(-18 1080 210)" fill="none" stroke="#85bfe9" opacity=".5">
+<ellipse cx="1080" cy="210" rx="348" ry="158" stroke-dasharray="6 9"/><ellipse cx="1080" cy="210" rx="277" ry="115"/><ellipse cx="1080" cy="210" rx="206" ry="86"/>
+<g fill="#84fff1" stroke="none"><circle cx="803" cy="210" r="12"/><circle cx="1080" cy="95" r="7"/><circle cx="1286" cy="210" r="10"/><circle cx="1080" cy="368" r="9"/></g></g>
+<g transform="translate(972 102) scale(.84)">
+<defs>
+<linearGradient id="base" x2=".7" y2="1"><stop stop-color="#203155"/><stop offset="1" stop-color="#080d20"/></linearGradient>
+<linearGradient id="wing" x2=".2" y2="1"><stop stop-color="#b6fff4"/><stop offset="1" stop-color="#22ccca"/></linearGradient>
+</defs>
+<rect x="5" y="5" width="246" height="246" rx="62" fill="url(#base)" stroke="#364667" stroke-width="3"/>
+<path fill="url(#wing)" d="M128 35 184 154 128 124 72 154Z"/>
+<path fill="#08879c" d="M128 35 184 154 128 124Z"/>
+<path fill="#a69bff" d="M64 141 89 194 64 181 30 199ZM192 141 226 199 192 181 167 194Z"/>
+<path fill="#f4faff" d="M128 148 144 157 128 216 112 157Z"/>
+</g>
+<g font-family="Arial, sans-serif"><text x="93" y="108" fill="#8bf9e9" font-size="22" font-weight="bold" letter-spacing="5">SELF-HOSTED AI TEAMS</text>
+<text x="84" y="250" font-size="126" fill="white" font-weight="bold" letter-spacing="-6">AgentFleet</text>
+<text x="94" y="324" font-size="33" fill="#c8cfec">One workspace. Your whole crew.</text></g></svg>
