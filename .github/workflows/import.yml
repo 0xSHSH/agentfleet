@@ -1,20 +1,89 @@
-name: Import pinned source
+name: AgentFleet checks
 on:
   push:
-    paths: ['.github/workflows/import.yml']
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
-  import:
-    runs-on: ubuntu-latest
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Package and check both dashboard views
+        run: |
+          python -m compileall -q teams_server
+          pip wheel --no-deps . -w dist
+          unzip -l dist/*.whl | grep dashboard/advanced.html
+          unzip -l dist/*.whl | grep dashboard/index.html
+          pip install playwright
+          playwright install chromium
+      - name: Exercise desktop and phone layouts
+        run: |
+          mkdir -p shots
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch()
+              for name,w,h in [('desktop',1440,940), ('mobile',390,844)]:
+                  p = browser.new_page(viewport={'width':w,'height':h})
+                  errors=[]
+                  p.on('pageerror', lambda e: errors.append(str(e)))
+                  p.goto(Path('dashboard/index.html').resolve().as_uri())
+                  assert not errors,errors
+                  assert p.locator('#auth-submit').is_visible()
+                  assert not p.locator('#auth-pass').count()
+                  assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                  p.screenshot(path=f'shots/{name}.png',full_page=True)
+                  p.evaluate("""() => {
+                    user={name:'Shanmukh'};
+                    teams=[{id:'a',name:'Product research',agent_count:4},{id:'b',name:'Launch studio',agent_count:3},{id:'c',name:'Quality assurance',agent_count:5}];
+                    go('choice');renderMyTeams()
+                  }""")
+                  p.screenshot(path=f'shots/teams-{name}.png',full_page=True)
+                  p.fill('#fleet-filter','STUDIO')
+                  assert p.locator('button.team-row').count()==1
+                  assert '3 agents' in p.inner_text('#fleet-count')
+                  p.fill('#fleet-filter','missing')
+                  assert 'No matches' in p.inner_text('#fleet-count')
+                  p.fill('#fleet-filter','')
+                  assert p.locator('button.team-row').count()==3
+                  assert not errors, errors
+                  p.close()
+              browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agentfleet-preview
+          path: |
+            shots/*.png
+            dist/*.whl
+  screenshots:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: agentfleet-preview
+          path: preview
       - run: |
-          test ! -e pyproject.toml
-          git fetch --depth=1 https://github.com/CyberTron957/agent-teams.git 0104849559582f5237b3e119a5e7ee0ba06e2c02
-          git archive FETCH_HEAD | tar -x --exclude='.github' --exclude='.gitmodules'
+          mkdir -p docs/screens
+          cp preview/shots/*.png docs/screens/
+          git add docs/screens
+          git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A
-          git commit -m 'Import Agent Teams 0104849 with original MIT license'
+          git commit -m 'Refresh verified browser screenshots'
           git push origin HEAD:main
