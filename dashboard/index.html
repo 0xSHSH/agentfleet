@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Teams — Your AI workforce</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F63E7'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-size='13' font-weight='800' fill='white' text-anchor='middle'%3EAT%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+    --bg: #F7F8FA;
+    --bg-card: #FFFFFF;
+    --bg-soft: #F1F3F7;
+    --border: #E6E8EE;
+    --border-strong: #D5D9E2;
+    --text: #1B1E28;
+    --text-2: #4B5062;
+    --text-3: #8A90A3;
+    --accent: #4F63E7;
+    --accent-soft: #EEF0FE;
+    --accent-strong: #3D4FD1;
+    --ok: #16A34A;
+    --warn: #D97706;
+    --danger: #DC2626;
+    --r-lg: 18px;
+    --r-md: 12px;
+    --r-sm: 8px;
+    --shadow-card: 0 1px 2px rgba(27,30,40,0.04), 0 4px 16px rgba(27,30,40,0.05);
+    --shadow-pop: 0 12px 40px rgba(27,30,40,0.12);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+button { font-family: var(--font); cursor: pointer; }
+input, select, textarea { font-family: var(--font); }
+a { color: var(--accent); text-decoration: none; }
+
+/* ===== Layout ===== */
+#app { min-height: 100vh; display: flex; flex-direction: column; }
+.screen { display: none; flex: 1; }
+.screen.active { display: flex; flex-direction: column; }
+.center-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+
+/* ===== Top nav ===== */
+#topnav {
+    display: none;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 24px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 50;
+}
+#topnav.visible { display: flex; }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 15.5px; letter-spacing: -0.01em; }
+.brand-mark {
+    width: 26px; height: 26px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), #7C8CF8);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800;
+}
+#nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.nav-user {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text-2);
+}
+.nav-user .avatar-mini { width: 26px; height: 26px; font-size: 11px; }
+.nav-link {
+    font-size: 13px; color: var(--text-3); border: none; background: none;
+    padding: 6px 10px; border-radius: var(--r-sm);
+}
+.nav-link:hover { color: var(--text); background: var(--bg-soft); }
+
+/* ===== Buttons / inputs ===== */
+.btn {
+    border: none; border-radius: var(--r-md); font-weight: 600;
+    padding: 11px 20px; font-size: 14px;
+    background: var(--accent); color: #fff;
+    transition: background .15s, transform .1s;
+}
+.btn:hover { background: var(--accent-strong); }
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.55; cursor: default; }
+.btn-ghost {
+    background: var(--bg-card); color: var(--text-2);
+    border: 1px solid var(--border-strong);
+}
+.btn-ghost:hover { background: var(--bg-soft); color: var(--text); }
+.btn-soft { background: var(--accent-soft); color: var(--accent-strong); }
+.btn-soft:hover { background: #E2E6FD; }
+.btn-sm { padding: 7px 13px; font-size: 12.5px; border-radius: var(--r-sm); }
+.btn-block { width: 100%; }
+
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 13px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
+.field input, .field select, .field textarea {
+    width: 100%; padding: 11px 13px; border-radius: var(--r-md);
+    border: 1px solid var(--border-strong); font-size: 14px; background: #fff;
+    color: var(--text); outline: none; transition: border .15s, box-shadow .15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,99,231,0.12);
+}
+.field .hint { font-size: 12px; color: var(--text-3); margin-top: 5px; }
+.err-text { color: var(--danger); font-size: 12.5px; margin-top: 8px; min-height: 16px; }
+
+/* ===== Auth screen ===== */
+.auth-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 22px; box-shadow: var(--shadow-pop);
+    padding: 40px 38px; width: 400px; max-width: 94vw;
+}
+.auth-logo { text-align: center; margin-bottom: 26px; }
+.auth-logo .brand-mark { width: 46px; height: 46px; border-radius: 14px; font-size: 19px; margin: 0 auto 12px; }
+.auth-logo h1 { font-size: 21px; font-weight: 750; letter-spacing: -0.02em; }
+.auth-logo p { color: var(--text-3); font-size: 13.5px; margin-top: 4px; }
+.auth-switch { text-align: center; margin-top: 18px; font-size: 13px; color: var(--text-3); }
+.auth-switch button { background: none; border: none; color: var(--accent); font-weight: 600; font-size: 13px; }
+.auth-fine { text-align: center; margin-top: 14px; font-size: 11.5px; color: var(--text-3); }
+details.key-details { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 14px; }
+details.key-details summary { font-size: 12.5px; color: var(--text-3); cursor: pointer; list-style: none; }
+details.key-details summary::before { content: "▸ "; }
+details.key-details[open] summary::before { content: "▾ "; }
+
+/* ===== Model setup ===== */
+.setup-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 22px; box-shadow: var(--shadow-pop);
+    padding: 34px; width: 460px; max-width: 94vw;
+}
+.setup-card h2 { font-size: 19px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.01em; }
+.setup-card > p { color: var(--text-3); font-size: 13.5px; margin-bottom: 20px; }
+.detected-box {
+    background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: var(--r-md);
+    padding: 12px 14px; font-size: 13px; margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+
+/* ===== Choice screen ===== */
+.choice-wrap { max-width: 780px; margin: 0 auto; padding: 60px 24px; width: 100%; }
+.choice-wrap h1 { font-size: 30px; font-weight: 750; letter-spacing: -0.025em; text-align: center; }
+.choice-wrap .sub { text-align: center; color: var(--text-3); margin: 10px 0 40px; font-size: 15px; }
+.choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 700px) { .choice-grid { grid-template-columns: 1fr; } }
+.choice-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--r-lg); padding: 30px 26px; text-align: left;
+    box-shadow: var(--shadow-card); cursor: pointer; border-width: 1.5px;
+    transition: border-color .15s, box-shadow .15s, transform .15s;
+    display: flex; flex-direction: column; gap: 10px;
+}
+.choice-card:hover { border-color: var(--accent); box-shadow: var(--shadow-pop); transform: translateY(-2px); }
+.choice-card .cc-icon {
+    width: 44px; height: 44px; border-radius: 13px; background: var(--accent-soft);
+    display: flex; align-items: center; justify-content: center; margin-bottom: 4px;
+}
+.choice-card .cc-icon svg { stroke: var(--accent); }
+.choice-card h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.choice-card p { font-size: 13.5px; color: var(--text-3); line-height: 1.55; }
+.my-teams { margin-top: 34px; }
+.my-teams h4 { font-size: 13px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+.team-row {
+    display: flex; align-items: center; gap: 12px; background: var(--bg-card);
+    border: 1px solid var(--border); border-radius: var(--r-md);
+    padding: 13px 16px; margin-bottom: 8px; cursor: pointer; transition: border-color .15s;
+}
+.team-row:hover { border-color: var(--accent); }
+.team-row .tname { font-weight: 600; font-size: 14.5px; }
+.team-row .tcount { color: var(--text-3); font-size: 12.5px; }
+.team-row .go { margin-left: auto; color: var(--accent); font-weight: 600; font-size: 13px; }
+
+/* ===== Chat (architect + agent) ===== */
+.chat-wrap { flex: 1; display: flex; flex-direction: column; max-width: 720px; margin: 0 auto; width: 100%; padding: 0 20px 20px; }
+.chat-head {
+    display: flex; align-items: center; gap: 12px; padding: 18px 0 14px;
+    border-bottom: 1px solid var(--border); margin-bottom: 4px;
+}
+.chat-head .avatar { flex-shrink: 0; }
+.chat-head .ch-title { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+.chat-head .ch-sub { font-size: 12.5px; color: var(--text-3); }
+.chat-head .back-btn { margin-right: 2px; }
+.chat-messages { flex: 1; overflow-y: auto; padding: 20px 4px; display: flex; flex-direction: column; gap: 12px; min-height: 200px; }
+.msg { display: flex; gap: 10px; max-width: 88%; }
+.msg .bubble {
+    border-radius: 16px; padding: 11px 15px; font-size: 14px; line-height: 1.55;
+    white-space: pre-wrap; word-break: break-word;
+}
+.msg.them { align-self: flex-start; }
+.msg.them .bubble { background: var(--bg-card); border: 1px solid var(--border); border-top-left-radius: 4px; }
+.msg.me { align-self: flex-end; flex-direction: row-reverse; }
+.msg.me .bubble { background: var(--accent); color: #fff; border-top-right-radius: 4px; }
+.msg.sys { align-self: center; max-width: 92%; }
+.msg.sys .bubble { background: none; border: none; color: var(--text-3); font-size: 12px; padding: 2px 8px; }
+.msg .m-avatar { flex-shrink: 0; margin-top: 2px; }
+.typing { display: inline-flex; gap: 4px; padding: 4px 2px; }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); animation: blink 1.2s infinite; }
+.typing i:nth-child(2) { animation-delay: .2s; }
+.typing i:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%,80%,100% { opacity: .25 } 40% { opacity: 1 } }
+.chat-input-row {
+    display: flex; gap: 10px; padding: 12px 0 4px; align-items: flex-end;
+}
+.chat-input-row textarea {
+    flex: 1; resize: none; padding: 12px 14px; border-radius: 14px;
+    border: 1px solid var(--border-strong); font-size: 14px; max-height: 140px;
+    background: #fff; outline: none; line-height: 1.45;
+}
+.chat-input-row textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,99,231,0.12); }
+.chat-input-row .btn { border-radius: 14px; padding: 12px 20px; }
+.draft-banner {
+    display: flex; align-items: center; gap: 12px;
+    background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: var(--r-md);
+    padding: 12px 16px; margin: 10px 0; font-size: 13.5px;
+}
+.draft-banner b { color: #15803D; }
+
+/* ===== Avatars ===== */
+.avatar {
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; flex-shrink: 0; user-select: none;
+}
+.avatar-lg { width: 64px; height: 64px; font-size: 22px; }
+.avatar-md { width: 40px; height: 40px; font-size: 14px; }
+.avatar-sm { width: 30px; height: 30px; font-size: 11.5px; }
+.avatar-mini { width: 22px; height: 22px; font-size: 10px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; }
+
+/* ===== Templates gallery ===== */
+.tpl-wrap { max-width: 860px; margin: 0 auto; padding: 48px 24px; width: 100%; }
+.tpl-wrap h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; }
+.tpl-wrap .sub { color: var(--text-3); margin: 8px 0 28px; }
+.tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.tpl-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--r-lg); padding: 22px; cursor: pointer;
+    box-shadow: var(--shadow-card); transition: border-color .15s, transform .15s, box-shadow .15s;
+}
+.tpl-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-pop); }
+.tpl-card h3 { font-size: 16px; font-weight: 700; }
+.tpl-card .tagline { color: var(--accent); font-size: 12.5px; font-weight: 600; margin: 3px 0 8px; }
+.tpl-card p { font-size: 13px; color: var(--text-3); line-height: 1.5; }
+.tpl-card .who { margin-top: 14px; display: flex; }
+.tpl-outcome { margin-top: 10px; font-size: 12.5px; color: var(--ok); font-weight: 600; line-height: 1.45; }
+.tpl-card .who .avatar-sm { margin-right: -7px; border: 2px solid #fff; }
+
+/* ===== Review screen ===== */
+.review-wrap { max-width: 720px; margin: 0 auto; padding: 48px 24px 60px; width: 100%; }
+.review-hero { text-align: center; margin-bottom: 30px; }
+.review-hero h1 { font-size: 27px; font-weight: 750; letter-spacing: -0.02em; }
+.review-hero p { color: var(--text-3); margin-top: 8px; font-size: 14.5px; }
+.roster { display: flex; flex-direction: column; gap: 10px; margin-bottom: 26px; }
+.roster-card {
+    display: flex; gap: 14px; align-items: center; background: var(--bg-card);
+    border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px 16px;
+}
+.roster-card .rc-main { flex: 1; min-width: 0; }
+.roster-card .rc-name { font-weight: 650; font-size: 14.5px; }
+.roster-card .rc-role { font-size: 13px; color: var(--text-3); }
+.badge {
+    font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+    padding: 3px 8px; border-radius: 20px; white-space: nowrap;
+}
+.badge-lead { background: var(--accent-soft); color: var(--accent-strong); }
+.badge-mgr { background: #FEF3C7; color: #92610A; }
+.review-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.brief-box {
+    background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--r-md);
+    padding: 16px 18px; margin-bottom: 26px; font-size: 13px; color: var(--text-2);
+    white-space: pre-wrap; max-height: 180px; overflow-y: auto;
+}
+
+/* ===== Dashboard ===== */
+.dash-wrap { display: flex; width: 100%; min-height: calc(100vh - 53px); }
+.dash-side {
+    width: 216px; flex-shrink: 0; border-right: 1px solid var(--border);
+    padding: 28px 14px; background: var(--bg);
+}
+.dash-head { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 22px; padding: 0 8px; }
+.dash-head h1 { font-size: 19px; font-weight: 750; letter-spacing: -0.02em; }
+.dash-head select {
+    font-size: 13px; font-weight: 650; padding: 6px 8px; border-radius: var(--r-sm);
+    border: 1px solid var(--border-strong); background: #fff; color: var(--text);
+    max-width: 100%;
+}
+.dash-main { flex: 1; min-width: 0; padding: 30px 32px 60px; max-width: 940px; }
+.dash-sub { color: var(--text-3); font-size: 13.5px; margin-bottom: 20px; }
+
+/* Sidebar nav */
+.side-nav { display: flex; flex-direction: column; gap: 3px; }
+.side-item {
+    border: none; background: none; padding: 9px 10px; border-radius: 9px;
+    font-size: 13.5px; font-weight: 600; color: var(--text-3); cursor: pointer;
+    display: flex; align-items: center; gap: 10px; transition: all .15s;
+    text-align: left; width: 100%;
+}
+.side-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+.side-item:hover { background: var(--bg-soft); color: var(--text); }
+.side-item.active { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(27,30,40,.1); }
+.side-item .tab-badge {
+    background: var(--warn); color: #fff; font-size: 10.5px; font-weight: 700;
+    min-width: 17px; height: 17px; border-radius: 9px; display: inline-flex;
+    align-items: center; justify-content: center; padding: 0 5px; margin-left: auto;
+}
+.dash-subview { display: none; }
+.dash-subview.active { display: block; }
+
+/* Approvals */
+.approval-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-lg);
+    padding: 18px; margin-bottom: 12px; box-shadow: var(--shadow-card);
+}
+.approval-card .ap-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.approval-card .ap-agent { font-weight: 650; font-size: 14px; }
+.approval-card .ap-time { color: var(--text-3); font-size: 12px; margin-left: auto; }
+.approval-card .ap-text { font-size: 13.5px; line-height: 1.6; color: var(--text-2); margin-bottom: 12px; white-space: pre-wrap; }
+.approval-card .ap-changes { background: var(--bg-soft); border-radius: var(--r-sm); padding: 9px 12px; font-size: 12.5px; font-family: ui-monospace, monospace; color: var(--text-2); margin-bottom: 12px; white-space: pre-wrap; }
+.approval-card .ap-actions { display: flex; gap: 8px; align-items: center; }
+.approval-card .ap-actions input {
+    flex: 1; padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--border-strong);
+    font-size: 13px; outline: none;
+}
+.approval-card .ap-actions input:focus { border-color: var(--accent); }
+.btn-approve { background: var(--ok); }
+.btn-approve:hover { background: #128a40; }
+.res-title { font-weight: 650; font-size: 15px; margin-bottom: 6px; }
+.pulse-row { display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap; }
+.pulse-card { flex: 1; min-width: 200px; background: var(--card); border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px 16px; }
+.pulse-digest { flex: 3; }
+.pulse-actions { flex: 0 0 auto; display: flex; align-items: center; }
+.pulse-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); margin-bottom: 8px; }
+.pulse-big { font-size: 22px; font-weight: 700; }
+.pulse-cap { font-size: 12px; font-weight: 500; color: var(--text-3); }
+.pulse-item { font-size: 13px; color: var(--text-2); line-height: 1.5; }
+.pulse-item + .pulse-item { margin-top: 6px; }
+.pulse-item ul { margin: 4px 0 0 16px; color: var(--text-3); font-size: 12.5px; }
+.pulse-bar { margin-bottom: 18px; }
+.a-schedule { font-size: 11.5px; color: var(--text-3); margin-top: 4px; }
+.hint-card { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--card); border: 1px dashed var(--border-strong); border-radius: var(--r-md); padding: 14px 16px; margin-bottom: 18px; }
+.hint-card .hint-text { font-size: 13.5px; color: var(--text-2); }
+.hint-chip { border: 1px solid var(--accent); color: var(--accent); background: #fff; border-radius: 20px; padding: 6px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.hint-chip:hover { background: var(--accent); color: #fff; }
+.btn-decline { background: var(--bg-card); color: var(--danger); border: 1px solid #F1C5C5; }
+.btn-decline:hover { background: #FEF2F2; }
+.kind-badge { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 3px 8px; border-radius: 20px; }
+.kind-question { background: #DBEAFE; color: #1D4ED8; }
+.kind-config_change { background: #FEF3C7; color: #92610A; }
+.kind-takeover { background: #F3E8FF; color: #7C3AED; }
+.audit-row { display: flex; gap: 10px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border); border-radius: var(--r-md); margin-bottom: 10px; }
+.audit-body { flex: 1; min-width: 0; }
+.audit-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.audit-text { font-size: 13.5px; color: var(--text-2); line-height: 1.5; }
+.audit-detail { font-size: 12.5px; color: var(--text-3); margin-top: 3px; }
+
+/* Tasks */
+.tasks-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 820px) { .tasks-cols { grid-template-columns: repeat(2, 1fr); } }
+.task-col h4 {
+    font-size: 11.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase;
+    letter-spacing: .07em; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+}
+.task-col h4 .cnt { background: var(--bg-soft); border-radius: 10px; padding: 1px 7px; font-size: 11px; }
+.task-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-md);
+    padding: 12px 13px; margin-bottom: 8px; font-size: 13px; box-shadow: var(--shadow-card);
+}
+.task-card .tc-title { font-weight: 600; line-height: 1.4; margin-bottom: 6px; }
+.task-card .tc-meta { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-3); }
+.task-card .tc-reason { font-size: 11.5px; color: var(--warn); margin-top: 6px; }
+.task-card .prog { height: 4px; background: var(--bg-soft); border-radius: 2px; margin-top: 9px; overflow: hidden; }
+.task-card .prog i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.col-empty { color: var(--text-3); font-size: 12px; padding: 8px 2px; }
+.agent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
+.agent-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-lg);
+    padding: 26px 18px 20px; text-align: center; cursor: pointer;
+    box-shadow: var(--shadow-card); transition: transform .15s, box-shadow .15s, border-color .15s;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.agent-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-pop); border-color: var(--border-strong); }
+.agent-card .avatar-lg { margin-bottom: 10px; }
+.agent-card .a-name { font-weight: 700; font-size: 15px; }
+.agent-card .a-role { font-size: 12.5px; color: var(--text-3); line-height: 1.45; }
+.a-status {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+    font-size: 11.5px; font-weight: 600; color: var(--text-3);
+}
+.a-dot { width: 8px; height: 8px; border-radius: 50%; background: #C4C9D4; }
+.a-dot.working { background: var(--accent); animation: pulse 1.6s infinite; }
+.a-dot.needs-you { background: var(--warn); animation: pulse 1.6s infinite; }
+.a-dot.idle { background: var(--ok); }
+@keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .4 } }
+.empty-dash { text-align: center; color: var(--text-3); padding: 60px 0; }
+
+/* ===== Key modal / toast ===== */
+.modal-bg { position: fixed; inset: 0; background: rgba(20,22,30,0.4); display: none; align-items: center; justify-content: center; z-index: 200; backdrop-filter: blur(3px); }
+.modal-bg.open { display: flex; }
+.modal-card { background: #fff; border-radius: var(--r-lg); padding: 28px; width: 380px; max-width: 92vw; box-shadow: var(--shadow-pop); }
+.modal-card h3 { font-size: 16px; margin-bottom: 6px; }
+.modal-card p { font-size: 13px; color: var(--text-3); margin-bottom: 16px; }
+#toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1B1E28; color: #fff; padding: 11px 18px; border-radius: 12px; font-size: 13.5px; display: none; z-index: 300; box-shadow: var(--shadow-pop); max-width: 90vw; }
+.page-head-row { display: flex; align-items: center; gap: 12px; }
+.back-btn {
+    border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--text-2);
+    width: 34px; height: 34px; border-radius: 10px; font-size: 16px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+}
+.back-btn:hover { background: var(--bg-soft); color: var(--text); }
+.spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; vertical-align: -3px; margin-right: 7px; }
+@keyframes spin { to { transform: rotate(360deg) } }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ===== TOP NAV ===== -->
+<nav id="topnav">
+    <div class="brand"><div class="brand-mark">AT</div> Agent Teams</div>
+    <div id="nav-right">
+        <button class="nav-link" id="nav-newteam">+ New team</button>
+        <a class="nav-link" href="/advanced" target="_blank" title="Operator view: network graph, traces, inbox">Advanced</a>
+        <div class="nav-user"><span class="avatar-mini" id="nav-avatar">?</span><span id="nav-name"></span>
+            <button class="nav-link" id="nav-signout">Sign out</button>
+        </div>
+    </div>
+</nav>
+
+<!-- ===== AUTH ===== -->
+<section class="screen" id="s-auth">
+    <div class="center-wrap">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <div class="brand-mark">AT</div>
+                <h1 id="auth-title">Create your account</h1>
+                <p id="auth-sub">Your AI team is a few minutes away.</p>
+            </div>
+            <div class="field" id="f-name"><label>Your name</label><input id="auth-name" placeholder="Ada Lovelace" autocomplete="name"></div>
+            <div class="field"><label>Email</label><input id="auth-email" type="email" placeholder="you@company.com" autocomplete="email"></div>
+            <div class="field"><label>Password</label><input id="auth-pass" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+            <div class="err-text" id="auth-err"></div>
+            <button class="btn btn-block" id="auth-submit" onclick="doAuth()">Create account</button>
+            <div class="auth-switch"><span id="auth-switch-text">Already have an account?</span> <button id="auth-switch-btn" onclick="toggleAuthMode()">Sign in</button></div>
+            <div class="auth-fine">Demo mode — accounts aren't verified yet.</div>
+            <details class="key-details" id="key-details">
+                <summary>Server access key</summary>
+                <div class="field" style="margin-top:10px"><input id="auth-key" type="password" placeholder="Only if this server requires one"></div>
+            </details>
+        </div>
+    </div>
+</section>
+
+<!-- ===== MODEL SETUP ===== -->
+<section class="screen" id="s-model">
+    <div class="center-wrap">
+        <div class="setup-card">
+            <h2>Connect an AI model</h2>
+            <p>Your agents need a brain. Pick a provider and paste an API key — it stays on this machine.</p>
+            <div id="setup-detected"></div>
+            <div class="field"><label>Provider</label><select id="setup-provider" onchange="onProviderChange()"></select></div>
+            <div class="field" id="f-baseurl"><label>API base URL</label><input id="setup-baseurl" placeholder="https://…"></div>
+            <div class="field"><label>API key</label><input id="setup-key" type="password" placeholder="sk-…"></div>
+            <div class="field"><label>Model</label><input id="setup-model" list="setup-models" placeholder="model id"><datalist id="setup-models"></datalist></div>
+            <div class="err-text" id="setup-err"></div>
+            <button class="btn btn-block" id="setup-save" onclick="saveModel()">Save &amp; continue</button>
+            <div class="auth-switch" style="margin-top:14px"><button onclick="go('choice')">Skip for now</button></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== CHOICE ===== -->
+<section class="screen" id="s-choice">
+    <div class="choice-wrap">
+        <h1 id="choice-greeting">Let's build your AI team</h1>
+        <p class="sub">Tell us what your business needs — or start from a ready-made team.</p>
+        <div class="choice-grid">
+            <button class="choice-card" onclick="startArchitect()">
+                <div class="cc-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+                <h3>Tell us about your business</h3>
+                <p>Chat with our team builder. It asks a few questions, then designs a custom team of agents for you.</p>
+            </button>
+            <button class="choice-card" onclick="showTemplates()">
+                <div class="cc-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+                <h3>Choose a ready-made team</h3>
+                <p>Pick from proven setups — marketing, sales, support, operations — and you're running in one click.</p>
+            </button>
+        </div>
+        <div class="my-teams" id="my-teams" style="display:none">
+            <h4>Your teams</h4>
+            <div id="my-teams-list"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== ARCHITECT CHAT ===== -->
+<section class="screen" id="s-architect">
+    <div class="chat-wrap">
+        <div class="chat-head">
+            <button class="back-btn" onclick="go('choice')" title="Back">←</button>
+            <span class="avatar avatar-md" id="arch-avatar" style="background:var(--accent)">A</span>
+            <div style="flex:1"><div class="ch-title">Team Builder</div><div class="ch-sub" id="arch-status">Ask anything — it designs your team</div></div>
+            <button class="btn btn-ghost btn-sm" onclick="resetArchitect()" title="Start over">New chat</button>
+        </div>
+        <div class="draft-banner" id="draft-banner" style="display:none">
+            <b>Your team plan is ready.</b>
+            <span style="color:var(--text-3)" id="draft-banner-text"></span>
+            <button class="btn btn-sm" style="margin-left:auto" onclick="reviewDraft()">Review it →</button>
+        </div>
+        <div class="chat-messages" id="arch-messages"></div>
+        <div class="chat-input-row">
+            <textarea id="arch-input" rows="1" placeholder="Tell us about your business…" onkeydown="archKey(event)" oninput="autoGrow(this)"></textarea>
+            <button class="btn" id="arch-send" onclick="sendArchitect()">Send</button>
+        </div>
+    </div>
+</section>
+
+<!-- ===== TEMPLATES ===== -->
+<section class="screen" id="s-templates">
+    <div class="tpl-wrap">
+        <div class="page-head-row"><button class="back-btn" onclick="go('choice')">←</button>
+            <div><h1>Hire a ready-made team</h1><div class="sub">Pick one and it starts working for you — customize anything later.</div></div>
+        </div>
+        <div class="tpl-grid" id="tpl-grid"></div>
+    </div>
+</section>
+
+<!-- ===== REVIEW ===== -->
+<section class="screen" id="s-review">
+    <div class="review-wrap">
+        <div class="review-hero">
+            <h1 id="rev-name">Team</h1>
+            <p id="rev-desc"></p>
+        </div>
+        <div class="brief-box" id="rev-brief" style="display:none"></div>
+        <div class="roster" id="rev-roster"></div>
+        <div class="review-actions">
+            <button class="btn btn-ghost" id="rev-back" onclick="reviewBack()">← Back</button>
+            <button class="btn" id="rev-build" onclick="buildTeam()">Build this team</button>
+        </div>
+        <div class="err-text" id="rev-err" style="text-align:center"></div>
+    </div>
+</section>
+
+<!-- ===== DASHBOARD ===== -->
+<section class="screen" id="s-dash">
+    <div class="dash-wrap">
+        <aside class="dash-side">
+            <div class="dash-head">
+                <h1 id="dash-team-name">Your team</h1>
+                <select id="dash-team-select" style="display:none" onchange="switchTeam(this.value)"></select>
+            </div>
+            <nav class="side-nav">
+                <button class="side-item active" id="tab-home" onclick="dashTab('home')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    Home</button>
+                <button class="side-item" id="tab-results" onclick="dashTab('results')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    Results</button>
+                <button class="side-item" id="tab-approvals" onclick="dashTab('approvals')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    Approvals <span class="tab-badge" id="appr-badge" style="display:none">0</span></button>
+                <button class="side-item" id="tab-tasks" onclick="dashTab('tasks')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                    Tasks</button>
+                <button class="side-item" id="tab-history" onclick="dashTab('history')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    History</button>
+            </nav>
+        </aside>
+        <div class="dash-main">
+            <h1 id="dash-title" style="font-size:24px;font-weight:750;letter-spacing:-0.02em;margin-bottom:6px">Your agents</h1>
+            <div class="dash-sub" id="dash-sub">Tap an agent to chat.</div>
+            <div class="dash-subview active" id="dash-home">
+                <div class="pulse-bar" id="pulse-bar"></div>
+                <div id="home-hint"></div>
+                <div class="agent-grid" id="agent-grid"></div>
+            </div>
+            <div class="dash-subview" id="dash-results"><div id="results-list"></div></div>
+            <div class="dash-subview" id="dash-approvals"><div id="approvals-list"></div></div>
+            <div class="dash-subview" id="dash-tasks"><div class="tasks-cols" id="tasks-cols"></div></div>
+            <div class="dash-subview" id="dash-history"><div id="history-list"></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== AGENT CHAT ===== -->
+<section class="screen" id="s-chat">
+    <div class="chat-wrap">
+        <div class="chat-head">
+            <button class="back-btn" onclick="go('dash')" title="Back">←</button>
+            <span class="avatar avatar-md" id="chat-avatar"></span>
+            <div style="flex:1"><div class="ch-title" id="chat-name"></div><div class="ch-sub" id="chat-status"></div></div>
+        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input-row">
+            <textarea id="chat-input" rows="1" placeholder="Send a message…" onkeydown="chatKey(event)" oninput="autoGrow(this)"></textarea>
+            <button class="btn" onclick="sendAgentMsg()">Send</button>
+        </div>
+    </div>
+</section>
+
+</div>
+
+<!-- ===== KEY MODAL ===== -->
+<div class="modal-bg" id="key-modal">
+    <div class="modal-card">
+        <h3>Server access key</h3>
+        <p>This server requires an access key. Paste it to continue.</p>
+        <div class="field"><input id="key-input" type="password" placeholder="Access key"></div>
+        <div class="err-text" id="key-err"></div>
+        <button class="btn btn-block" onclick="saveKey()">Continue</button>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ================= State ================= */
+const LS_USER = 'at_user', LS_KEY = 'at_key', LS_TEAM = 'at_team';
+let user = null;
+try { user = JSON.parse(localStorage.getItem(LS_USER) || 'null'); } catch (e) {}
+let apiKey = localStorage.getItem(LS_KEY) || '';
+let teams = [], agents = {}, agentStates = {};
+let currentTeam = null, chatAgent = null, authMode = 'signup';
+let ws = null, wsOpen = false;
+let providers = [], draftSpec = null, reviewSpec = null, reviewFrom = 'choice';
+let archBusy = false, archPollTimer = null, dashPollTimer = null;
+let lastChatEcho = {agent: null, text: '', t: 0};
+
+const PALETTE = ['#4F63E7','#0E9F8F','#D97706','#DB2777','#7C3AED','#0891B2','#65A30D','#DC2626','#2563EB','#9333EA'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Minimal safe markdown: escape first, then lift a few common marks back to HTML.
+function mdLite(text){
+    return esc(text)
+        .replace(/^#{1,4}\s*(.+)$/gm, '<b>$1</b>')
+        .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+        .replace(/(^|\W)\*([^*\n]+)\*/g, '$1<i>$2</i>')
+        .replace(/`([^`\n]+)`/g, '<code style="background:rgba(27,30,40,.07);padding:1px 5px;border-radius:5px;font-size:.92em">$1</code>')
+        .replace(/^[-•]\s+/gm, '•&nbsp;');
+}
+const avColor = n => PALETTE[[...String(n||'?')].reduce((a,c)=>a+c.charCodeAt(0),0) % PALETTE.length];
+const initials = n => String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+function avatarHtml(name, cls){ return `<span class="avatar ${cls}" style="background:${avColor(name)}">${esc(initials(name))}</span>`; }
+function toast(msg, ms=3500){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', ms); }
+function autoGrow(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,140)+'px'; }
+
+/* ================= API ================= */
+async function api(path, opts={}) {
+    opts.headers = Object.assign({'Content-Type':'application/json'}, opts.headers||{});
+    if (apiKey) opts.headers['X-API-Key'] = apiKey;
+    const r = await fetch(path, opts);
+    if (r.status === 401 || r.status === 403) { showKeyModal(); throw new Error('unauthorized'); }
+    return r.json();
+}
+function showKeyModal(){ document.getElementById('key-modal').classList.add('open'); }
+function saveKey(){
+    const v = document.getElementById('key-input').value.trim();
+    if (!v) { document.getElementById('key-err').textContent = 'Enter the key.'; return; }
+    apiKey = v; localStorage.setItem(LS_KEY, v);
+    document.getElementById('key-modal').classList.remove('open');
+    connectWS(); afterAuth();
+}
+
+/* ================= WebSocket ================= */
+function connectWS(){
+    try { if (ws) ws.close(); } catch(e){}
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    ws = new WebSocket(`${proto}://${location.host}/ws`);
+    ws.onopen = () => { if (apiKey) ws.send(JSON.stringify({action:'auth', api_key:apiKey})); };
+    ws.onmessage = ev => {
+        let m; try { m = JSON.parse(ev.data); } catch(e){ return; }
+        handleEvent(m.type, m.payload || {});
+    };
+    ws.onclose = ev => { wsOpen = false; if (ev.code === 4401) showKeyModal(); else setTimeout(connectWS, 4000); };
+    ws.onerror = () => {};
+}
+function handleEvent(type, p){
+    if (type === 'state_snapshot'){
+        for (const [n, s] of Object.entries(p.agents || {})) agentStates[n] = s.state || 'idle';
+        renderAgentGrid(); renderChatStatus();
+    } else if (type === 'state_change'){
+        if (p.agent_name) agentStates[p.agent_name] = p.state;
+        renderAgentGrid(); renderChatStatus();
+    } else if (type === 'message_logged'){
+        // Execution transcript — the focused chat ignores it; only owner_message counts.
+    } else if (type === 'owner_message'){
+        if (p.role === 'owner_in' && lastChatEcho.agent === p.agent_name &&
+            lastChatEcho.text === p.content && (Date.now() - lastChatEcho.t) < 10000) {
+            // Local echo already rendered this — skip the duplicate.
+        } else if (chatAgent && p.agent_name === chatAgent && document.getElementById('s-chat').classList.contains('active')) {
+            appendChatMsg({role: p.role === 'owner_in' ? 'user' : 'assistant', content: p.content});
+        }
+        refreshApprovalsBadge();
+    } else if (type === 'human_waiting' || type === 'config_proposal' ||
+               type === 'human_responded' || type === 'proposal_resolved'){
+        refreshApprovalsBadge();
+        if (document.getElementById('dash-approvals').classList.contains('active')) loadApprovals();
+        if (document.getElementById('dash-history').classList.contains('active')) loadAudit();
+    } else if (type === 'master_message'){
+        if (document.getElementById('s-architect').classList.contains('active')){
+            archBusy = false; renderArchStatus();
+            if (p.role === 'assistant') appendArchMsg('them', p.content);
+        }
+        checkDraft();
+    } else if (type === 'master_state'){
+        archBusy = !!p.busy; renderArchStatus();
+    } else if (type === 'result_published'){
+        if (document.getElementById('dash-results').classList.contains('active')) loadResults();
+    } else if (type === 'template_draft_saved'){
+        checkDraft();
+    } else if (type === 'agent_created' || type === 'team_created'){
+        loadTeams();
+    }
+}
+
+/* ================= Router ================= */
+const SCREENS = ['auth','model','choice','architect','templates','review','dash','chat'];
+function go(name){
+    SCREENS.forEach(s => document.getElementById('s-'+s).classList.toggle('active', s === name));
+    document.getElementById('topnav').classList.toggle('visible', !!user && !['auth'].includes(name));
+    clearInterval(archPollTimer); clearInterval(dashPollTimer);
+    if (name === 'architect') startArchPoll();
+    if (name === 'dash') startDashPoll();
+    window.scrollTo(0,0);
+}
+
+/* ================= Auth (mock) ================= */
+function toggleAuthMode(){
+    authMode = authMode === 'signup' ? 'login' : 'signup';
+    const signup = authMode === 'signup';
+    document.getElementById('auth-title').textContent = signup ? 'Create your account' : 'Welcome back';
+    document.getElementById('auth-sub').textContent = signup ? 'Your AI team is a few minutes away.' : 'Sign in to your workspace.';
+    document.getElementById('f-name').style.display = signup ? '' : 'none';
+    document.getElementById('auth-submit').textContent = signup ? 'Create account' : 'Sign in';
+    document.getElementById('auth-switch-text').textContent = signup ? 'Already have an account?' : 'New here?';
+    document.getElementById('auth-switch-btn').textContent = signup ? 'Sign in' : 'Create account';
+}
+function doAuth(){
+    const email = document.getElementById('auth-email').value.trim();
+    const name = document.getElementById('auth-name').value.trim();
+    const key = document.getElementById('auth-key').value.trim();
+    if (!email || !email.includes('@')) { document.getElementById('auth-err').textContent = 'Enter a valid email.'; return; }
+    if (!document.getElementById('auth-pass').value) { document.getElementById('auth-err').textContent = 'Enter a password.'; return; }
+    if (key) { apiKey = key; localStorage.setItem(LS_KEY, key); }
+    user = { name: name || email.split('@')[0], email };
+    localStorage.setItem(LS_USER, JSON.stringify(user));
+    afterAuth();
+}
+function signOut(){
+    localStorage.removeItem(LS_USER); user = null;
+    location.reload();
+}
+
+/* ================= Boot flow ================= */
+async function afterAuth(){
+    document.getElementById('nav-name').textContent = user ? user.name : '';
+    document.getElementById('nav-avatar').textContent = initials(user ? user.name : '?');
+    document.getElementById('nav-avatar').style.background = avColor(user ? user.name : '?');
+    connectWS();
+    // Model configured? If not, that's the first real step.
+    try {
+        const st = await api('/setup/status');
+        if (!st.configured) { openModelSetup(st); return; }
+    } catch (e) { /* server may need key — key modal already shown */ return; }
+    await loadTeams();
+    if (teams.length) { openDashboard(localStorage.getItem(LS_TEAM) || teams[0].id); }
+    else go('choice');
+}
+async function loadTeams(){
+    try {
+        const d = await api('/teams');
+        teams = d.teams || [];
+    } catch (e) { teams = []; }
+    renderMyTeams();
+}
+function renderMyTeams(){
+    const box = document.getElementById('my-teams');
+    if (!teams.length) { box.style.display = 'none'; return; }
+    box.style.display = '';
+    document.getElementById('my-teams-list').innerHTML = teams.map(t =>
+        `<div class="team-row" onclick="openDashboard('${esc(t.id)}')">
+            <span class="avatar-sm avatar" style="background:${avColor(t.name)}">${esc(initials(t.name))}</span>
+            <div><div class="tname">${esc(t.name)}</div><div class="tcount">${t.agent_count} agent${t.agent_count === 1 ? '' : 's'}</div></div>
+            <span class="go">Open →</span>
+        </div>`).join('');
+}
+
+/* ================= Model setup ================= */
+async function openModelSetup(status){
+    go('model');
+    if (!providers.length) {
+        try { providers = (await api('/providers')).providers || []; } catch(e){}
+    }
+    const sel = document.getElementById('setup-provider');
+    sel.innerHTML = providers.map(p => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('');
+    const det = document.getElementById('setup-detected');
+    const d = status && status.detected_hermes;
+    det.innerHTML = (d && d.model)
+        ? `<div class="detected-box"><span>Found <b>${esc(d.provider||'')}/${esc(d.model)}</b> already configured on this machine.</span><button class="btn btn-sm" onclick="adoptModel()">Use it</button></div>`
+        : '';
+    onProviderChange();
+}
+function onProviderChange(){
+    const p = providers.find(x => x.id === document.getElementById('setup-provider').value) || {};
+    const showBase = p.openai_compatible === false ? !!p.needs_base_url : true;
+    document.getElementById('f-baseurl').style.display = showBase ? '' : 'none';
+    if (p.base_url) document.getElementById('setup-baseurl').value = p.base_url;
+    document.getElementById('setup-models').innerHTML = (p.models||[]).map(m=>`<option value="${esc(m)}">`).join('');
+    if ((p.models||[]).length) document.getElementById('setup-model').value = p.models[0];
+    document.getElementById('setup-err').textContent =
+        (p.auth_type && p.auth_type !== 'api_key') ? 'This provider signs in with OAuth — use the Advanced dashboard to connect it.' : '';
+}
+async function saveModel(){
+    const body = {
+        provider: document.getElementById('setup-provider').value,
+        model: document.getElementById('setup-model').value.trim(),
+        base_url: document.getElementById('setup-baseurl').value.trim(),
+        api_key: document.getElementById('setup-key').value.trim(),
+    };
+    if (!body.model) { document.getElementById('setup-err').textContent = 'Enter a model id.'; return; }
+    const btn = document.getElementById('setup-save'); btn.disabled = true;
+    try {
+        const d = await api('/setup/model', {method:'POST', body: JSON.stringify(body)});
+        if (d.error) { document.getElementById('setup-err').textContent = d.error; return; }
+        await loadTeams();
+        teams.length ? openDashboard(teams[0].id) : go('choice');
+    } catch(e){ /* 401 handled */ } finally { btn.disabled = false; }
+}
+async function adoptModel(){
+    const d = await api('/setup/model', {method:'POST', body: JSON.stringify({adopt_detected:true})});
+    if (d.error) { document.getElementById('setup-err').textContent = d.error; return; }
+    await loadTeams();
+    teams.length ? openDashboard(teams[0].id) : go('choice');
+}
+
+/* ================= Architect chat ================= */
+function startArchitect(){ go('architect'); loadArchHistory(); }
+function startArchPoll(){ checkDraft(); archPollTimer = setInterval(checkDraft, 4000); }
+async function checkDraft(){
+    try {
+        const d = await api('/onboarding/draft');
+        const has = !!(d.draft && d.draft.spec);
+        draftSpec = has ? d.draft.spec : null;
+        const b = document.getElementById('draft-banner');
+        if (has){
+            b.style.display = 'flex';
+            document.getElementById('draft-banner-text').textContent =
+                `${draftSpec.name} — ${(draftSpec.agents||[]).length} agents`;
+        } else b.style.display = 'none';
+    } catch(e){}
+}
+async function loadArchHistory(){
+    try {
+        const d = await api('/master/history');
+        const msgs = d.messages || [];
+        const box = document.getElementById('arch-messages');
+        box.innerHTML = '';
+        const visible = msgs.filter(m => (m.content || '').trim() && m.content.trim() !== '(no reply)');
+        if (!visible.length) appendArchMsg('them', "Hi! I'm your team builder. Tell me about your business — what you do, and what you'd like off your plate — and I'll design a team of agents for it.");
+        else visible.forEach(m => appendArchMsg(m.role === 'user' ? 'me' : 'them', m.content));
+    } catch(e){}
+}
+function appendArchMsg(who, text){
+    const box = document.getElementById('arch-messages');
+    const div = document.createElement('div');
+    div.className = 'msg ' + who;
+    div.innerHTML = who === 'them'
+        ? `<span class="avatar avatar-sm m-avatar" style="background:var(--accent)">A</span><div class="bubble"></div>`
+        : `<div class="bubble"></div>`;
+    const b = div.querySelector('.bubble');
+    if (who === 'them') b.innerHTML = mdLite(text); else b.textContent = text;
+    box.appendChild(div); box.scrollTop = box.scrollHeight;
+}
+function renderArchStatus(){
+    document.getElementById('arch-status').textContent = archBusy ? 'Thinking…' : 'Ask anything — it designs your team';
+    document.getElementById('arch-send').disabled = archBusy;
+}
+function archKey(e){ if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendArchitect(); } }
+async function sendArchitect(){
+    const inp = document.getElementById('arch-input');
+    const msg = inp.value.trim(); if (!msg) return;
+    inp.value = ''; inp.style.height = 'auto';
+    appendArchMsg('me', msg);
+    archBusy = true; renderArchStatus();
+    try {
+        const d = await api('/master/chat', {method:'POST', body: JSON.stringify({message: msg})});
+        if (d.error) { archBusy = false; renderArchStatus(); appendArchMsg('them', '⚠ ' + d.error); }
+    } catch(e){ archBusy = false; renderArchStatus(); }
+}
+async function resetArchitect(){ await api('/master/reset', {method:'POST'}); loadArchHistory(); }
+function reviewDraft(){ if (draftSpec){ openReview(draftSpec, 'architect'); } }
+
+/* ================= Templates ================= */
+async function showTemplates(){
+    go('templates');
+    const grid = document.getElementById('tpl-grid');
+    grid.innerHTML = '<div class="empty-dash">Loading…</div>';
+    try {
+        const d = await api('/templates');
+        grid.innerHTML = (d.templates || []).map(t => `
+            <div class="tpl-card" onclick="pickTemplate('${esc(t.id)}')">
+                <h3>${esc(t.name)}</h3>
+                <div class="tagline">${esc(t.tagline)}</div>
+                <p>${esc(t.description)}</p>
+                ${t.outcome ? `<div class="tpl-outcome">You get: ${esc(t.outcome)}</div>` : ''}
+                <div class="who">${(t.agents||[]).map(a=>avatarHtml(a.display_name,'avatar-sm')).join('')}</div>
+            </div>`).join('');
+    } catch(e){ grid.innerHTML = '<div class="empty-dash">Could not load templates.</div>'; }
+}
+async function pickTemplate(id){
+    try {
+        const d = await api('/templates/' + encodeURIComponent(id));
+        if (d.template) openReview(d.template, 'templates');
+    } catch(e){ toast('Could not load that template.'); }
+}
+
+/* ================= Review ================= */
+function openReview(spec, from){
+    reviewSpec = spec; reviewFrom = from;
+    document.getElementById('rev-name').textContent = spec.name || 'Your team';
+    document.getElementById('rev-desc').textContent = spec.description || '';
+    const brief = document.getElementById('rev-brief');
+    if ((spec.brief||'').trim()){ brief.style.display=''; brief.innerHTML = mdLite(spec.brief); } else brief.style.display='none';
+    document.getElementById('rev-roster').innerHTML = (spec.agents||[]).map(a => `
+        <div class="roster-card">
+            ${avatarHtml(a.display_name, 'avatar-md')}
+            <div class="rc-main">
+                <div class="rc-name">${esc(a.display_name)}</div>
+                <div class="rc-role">${esc(a.role || '')}</div>
+            </div>
+            ${a.is_supervisor ? '<span class="badge badge-mgr">Manager</span>' : ''}
+            ${a.autonomous ? '<span class="badge badge-lead">Self-driving</span>' : ''}
+        </div>`).join('');
+    document.getElementById('rev-back').textContent = from === 'architect' ? '← Back to chat' : '← Back';
+    document.getElementById('rev-err').textContent = '';
+    go('review');
+}
+function reviewBack(){ go(reviewFrom === 'architect' ? 'architect' : 'templates'); }
+async function buildTeam(){
+    if (!reviewSpec) return;
+    const btn = document.getElementById('rev-build');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Building your team…';
+    try {
+        const d = await api('/teams/from_template', {method:'POST', body: JSON.stringify(reviewSpec)});
+        if (d.error){ document.getElementById('rev-err').textContent = d.error; return; }
+        draftSpec = null;
+        toast(`Your team "${d.team_name}" is live.`);
+        await loadTeams();
+        openDashboard(d.team_id);
+    } catch(e){ document.getElementById('rev-err').textContent = 'Could not build the team — try again.'; }
+    finally { btn.disabled = false; btn.textContent = 'Build this team'; }
+}
+
+/* ================= Dashboard ================= */
+async function openDashboard(teamId){
+    currentTeam = teamId;
+    localStorage.setItem(LS_TEAM, teamId);
+    go('dash');
+    const sel = document.getElementById('dash-team-select');
+    if (teams.length > 1){
+        sel.style.display = '';
+        sel.innerHTML = teams.map(t => `<option value="${esc(t.id)}" ${t.id===teamId?'selected':''}>${esc(t.name)}</option>`).join('');
+    } else sel.style.display = 'none';
+    const t = teams.find(x => x.id === teamId);
+    document.getElementById('dash-team-name').textContent = t ? t.name : 'Your team';
+    await loadAgents();
+    refreshApprovalsBadge();
+}
+function switchTeam(id){ openDashboard(id); }
+
+/* ---- Dashboard tabs ---- */
+function dashTab(name){
+    ['home','results','approvals','tasks','history'].forEach(t => {
+        document.getElementById('tab-'+t).classList.toggle('active', t === name);
+        document.getElementById('dash-'+t).classList.toggle('active', t === name);
+    });
+    document.getElementById('dash-title').textContent = {
+        home: 'Your agents', results: 'Results', approvals: 'Approvals',
+        tasks: 'Tasks', history: 'History',
+    }[name];
+    document.getElementById('dash-sub').textContent = {
+        home: 'Tap an agent to chat.',
+        results: 'What your team has produced for you.',
+        approvals: 'Things your agents need from you.',
+        tasks: 'What the team is working on.',
+        history: 'What happened — your decisions and your team\'s actions.',
+    }[name];
+    if (name === 'results') loadResults();
+    if (name === 'approvals') loadApprovals();
+    if (name === 'tasks') loadTasks();
+    if (name === 'history') loadAudit();
+}
+
+/* ---- Approvals ---- */
+const relTime = ts => {
+    const s = Math.max(1, Math.floor(Date.now()/1000 - ts));
+    if (s < 60) return s + 's ago';
+    if (s < 3600) return Math.floor(s/60) + 'm ago';
+    if (s < 86400) return Math.floor(s/3600) + 'h ago';
+    return Math.floor(s/86400) + 'd ago';
+};
+async function refreshApprovalsBadge(){
+    if (!currentTeam) return;
+    try {
+        const d = await api('/approvals?team_id=' + encodeURIComponent(currentTeam));
+        const b = document.getElementById('appr-badge');
+        b.style.display = d.pending_count ? 'inline-flex' : 'none';
+        b.textContent = d.pending_count;
+    } catch(e){}
+}
+async function loadApprovals(){
+    const box = document.getElementById('approvals-list');
+    try {
+        const d = await api('/approvals?team_id=' + encodeURIComponent(currentTeam));
+        const items = d.approvals || [];
+        if (!items.length){
+            box.innerHTML = '<div class="empty-dash">Nothing needs you right now.</div>';
+            return;
+        }
+        box.innerHTML = items.map(it => {
+            const cfg = agents[it.agent_name] || {};
+            const kindLabel = it.type === 'config_change' ? 'Settings change'
+                : it.kind === 'takeover' ? 'Browser help' : 'Question';
+            const changes = it.changes
+                ? `<div class="ap-changes">${esc(Object.entries(it.changes).map(([k,v])=>`${k}: ${v}`).join('\n'))}</div>` : '';
+            const takeoverNote = it.kind === 'takeover'
+                ? `<div class="ap-text" style="color:var(--text-3);font-style:italic">This needs the live browser — open the <a href="/advanced" target="_blank">Advanced view</a> to take over.</div>` : '';
+            const actions = it.type === 'config_change'
+                ? `<button class="btn btn-sm btn-approve" onclick="resolveProposal('${it.id}','approve')">Approve</button>
+                   <button class="btn btn-sm btn-decline" onclick="resolveProposal('${it.id}','reject')">Decline</button>`
+                : `<button class="btn btn-sm btn-approve" onclick="answerQuestion('${it.agent_name}','${it.id}','Approved.')">Approve</button>
+                   <button class="btn btn-sm btn-decline" onclick="answerQuestion('${it.agent_name}','${it.id}','Declined.')">Decline</button>
+                   <input id="ap-in-${it.id}" placeholder="Or type a reply…" onkeydown="if(event.key==='Enter')answerQuestion('${it.agent_name}','${it.id}',this.value)">
+                   <button class="btn btn-sm btn-soft" onclick="answerQuestion('${it.agent_name}','${it.id}',document.getElementById('ap-in-${it.id}').value)">Send</button>`;
+            return `<div class="approval-card" id="ap-${it.id}">
+                <div class="ap-head">
+                    ${avatarHtml(cfg.name || it.agent_name, 'avatar-sm')}
+                    <span class="ap-agent">${esc(cfg.name || it.agent_name)}</span>
+                    <span class="kind-badge kind-${esc(it.kind)}">${kindLabel}</span>
+                    <span class="ap-time">${relTime(it.timestamp)}</span>
+                </div>
+                <div class="ap-text">${mdLite(it.text)}</div>
+                ${changes}${takeoverNote}
+                <div class="ap-actions">${actions}</div>
+            </div>`;
+        }).join('');
+    } catch(e){ box.innerHTML = '<div class="empty-dash">Could not load approvals.</div>'; }
+}
+async function answerQuestion(agentName, qid, text){
+    text = (text || '').trim();
+    if (!text) return;
+    try {
+        const d = await api(`/agent/${encodeURIComponent(agentName)}/human_response`, {method:'POST', body: JSON.stringify({response: text})});
+        if (d.error) { toast(d.error); return; }
+        document.getElementById('ap-' + qid)?.remove();
+        refreshApprovalsBadge();
+        toast('Sent.');
+    } catch(e){ toast('Could not send.'); }
+}
+async function resolveProposal(id, action){
+    try {
+        const d = await api(`/proposals/${id}/${action}`, {method:'POST'});
+        if (d.error) { toast(d.error); return; }
+        document.getElementById('ap-' + id)?.remove();
+        refreshApprovalsBadge();
+        toast(action === 'approve' ? 'Approved.' : 'Declined.');
+    } catch(e){ toast('Could not update.'); }
+}
+
+/* ---- Tasks ---- */
+async function loadTasks(){
+    try {
+        const d = await api('/tasks?team_id=' + encodeURIComponent(currentTeam));
+        renderTasks(d.tasks || []);
+    } catch(e){}
+}
+function renderTasks(tasks){
+    const cols = [
+        ['pending', 'Pending'],
+        ['in_progress', 'In progress'],
+        ['blocked', 'Waiting on you'],
+        ['done', 'Done'],
+    ];
+    document.getElementById('tasks-cols').innerHTML = cols.map(([st, label]) => {
+        const list = tasks.filter(t => t.status === st);
+        const cards = list.map(t => {
+            const cfg = agents[t.assigned_to] || {};
+            return `<div class="task-card">
+                <div class="tc-title">${esc(t.title || t.description || 'Task')}</div>
+                <div class="tc-meta">${avatarHtml(cfg.name || t.assigned_to || '?', 'avatar-mini')} ${esc(cfg.name || t.assigned_to || '')}</div>
+                ${st === 'blocked' && t.blocked_reason ? `<div class="tc-reason">${esc(t.blocked_reason)}</div>` : ''}
+                ${(t.progress || 0) > 0 && st !== 'done' ? `<div class="prog"><i style="width:${t.progress}%"></i></div>` : ''}
+            </div>`;
+        }).join('');
+        return `<div class="task-col"><h4>${label} <span class="cnt">${list.length}</span></h4>${cards || '<div class="col-empty">None</div>'}</div>`;
+    }).join('');
+}
+async function loadAgents(){
+    if (!currentTeam) return;
+    try {
+        const d = await api('/agents?team_id=' + encodeURIComponent(currentTeam));
+        agents = d.agents || {};
+        renderAgentGrid();
+        loadPulse();
+    } catch(e){}
+}
+function roleLine(cfg){
+    const soul = (cfg.role_soul || '').replace(/\s+/g,' ').trim();
+    // First sentence, trimmed to a card-length description on a word boundary.
+    const first = soul.split(/(?<=[.!?])\s/)[0] || soul;
+    if (first.length <= 90) return first;
+    const cut = first.slice(0, 88);
+    return cut.slice(0, cut.lastIndexOf(' ')) + '…';
+}
+function statusOf(name){
+    const s = agentStates[name];
+    if (s === 'busy' || s === 'working') return ['working','Working'];
+    if (s === 'asking_human') return ['needs-you','Needs you'];
+    if (s === 'paused') return ['','Paused'];
+    return ['idle','Ready'];
+}
+function scheduleLine(c){
+    const bits = [];
+    if (c.autonomous) bits.push('Always-on');
+    const m = parseInt(c.sweep_interval, 10);
+    if (m > 0) bits.push(m >= 60 && m % 60 === 0
+        ? `Checks in every ${m/60}h`
+        : `Checks in every ${m} min`);
+    return bits.length ? bits.join(' · ') : 'Replies when you message';
+}
+function renderAgentGrid(){
+    if (!document.getElementById('s-dash').classList.contains('active')) return;
+    const names = Object.keys(agents).sort((a,b)=>{
+        const sa = agents[a].is_supervisor ? 1 : 0, sb = agents[b].is_supervisor ? 1 : 0;
+        return sa - sb || a.localeCompare(b);
+    });
+    const grid = document.getElementById('agent-grid');
+    if (!names.length){ grid.innerHTML = '<div class="empty-dash">No agents on this team yet.</div>'; return; }
+    grid.innerHTML = names.map(n => {
+        const c = agents[n]; const [cls, label] = statusOf(n);
+        return `<div class="agent-card" onclick="openChat('${esc(n)}')">
+            ${avatarHtml(c.name || n, 'avatar-lg')}
+            <div class="a-name">${esc(c.name || n)}</div>
+            <div class="a-role">${esc(roleLine(c))}</div>
+            <div class="a-status"><span class="a-dot ${cls}"></span>${label}</div>
+            <div class="a-schedule">${esc(scheduleLine(c))}</div>
+        </div>`;
+    }).join('');
+}
+function startDashPoll(){ dashPollTimer = setInterval(async ()=>{
+    // Refresh roster + states (WS covers state; this is a safety net).
+    try {
+        const d = await api('/agents?team_id=' + encodeURIComponent(currentTeam));
+        agents = d.agents || agents;
+    } catch(e){}
+    renderAgentGrid();
+    refreshApprovalsBadge();
+    if (document.getElementById('dash-approvals').classList.contains('active')) loadApprovals();
+    if (document.getElementById('dash-results').classList.contains('active')) loadResults();
+    if (document.getElementById('dash-tasks').classList.contains('active')) loadTasks();
+    if (document.getElementById('dash-history').classList.contains('active')) loadAudit();
+    if (document.getElementById('dash-home').classList.contains('active')) loadPulse();
+}, 8000); }
+
+/* ---- History / audit trail ---- */
+async function loadAudit(){
+    if (!currentTeam) return;
+    const box = document.getElementById('history-list');
+    try {
+        const d = await api('/audit_log?team_id=' + encodeURIComponent(currentTeam));
+        const items = d.entries || [];
+        if (!items.length){
+            box.innerHTML = '<div class="empty-dash">Nothing yet — your answers and your team\'s actions will be recorded here.</div>';
+            return;
+        }
+        box.innerHTML = items.map(e => {
+            const cfg = agents[e.agent_name] || {};
+            let text = '', detail = '', badge = '', bcls = 'question';
+            if (e.event_type === 'human_responded'){
+                badge = 'You answered';
+                const q = (e.data || {}).question || '';
+                const r = (e.data || {}).response || '';
+                text = q; detail = r ? '"' + r + '"' : '';
+            } else if (e.event_type === 'proposal_resolved'){
+                const st = (e.data || {}).status || '';
+                badge = st === 'approved' ? 'You approved' : 'You declined';
+                if (st !== 'approved') bcls = 'takeover';
+                const ch = (e.data || {}).changes || {};
+                text = `${cfg.name || e.agent_name} wanted to change settings`;
+                detail = Object.entries(ch).map(([k,v]) => `${k}: ${v}`).join(', ');
+            } else if (e.event_type === 'agent_paused' || e.event_type === 'execution_stopped'){
+                badge = 'Stopped'; text = `${cfg.name || e.agent_name} was paused`;
+            } else if (e.event_type === 'agent_resumed'){
+                badge = 'Resumed'; text = `${cfg.name || e.agent_name} resumed`;
+            } else if (e.event_type === 'agent_action'){
+                badge = 'Agent action'; bcls = 'config_change';
+                text = `${e.action_type || 'action'}${e.target ? ' — ' + e.target : ''}`;
+                detail = e.outcome || '';
+            } else { badge = e.event_type; text = e.summary || ''; }
+            return `<div class="audit-row">
+                ${avatarHtml(cfg.name || e.agent_name || 'You', 'avatar-sm')}
+                <div class="audit-body">
+                    <div class="audit-top"><span class="kind-badge kind-${bcls}">${esc(badge)}</span><span class="ap-time">${relTime(e.timestamp)}</span></div>
+                    <div class="audit-text">${esc(text)}</div>
+                    ${detail ? `<div class="audit-detail">${esc(detail)}</div>` : ''}
+                </div>
+            </div>`;
+        }).join('');
+    } catch(e){ box.innerHTML = '<div class="empty-dash">Could not load history.</div>'; }
+}
+
+/* ---- Results board ---- */
+async function loadResults(){
+    if (!currentTeam) return;
+    const box = document.getElementById('results-list');
+    try {
+        const d = await api('/results?team_id=' + encodeURIComponent(currentTeam));
+        const items = d.results || [];
+        if (!items.length){
+            box.innerHTML = '<div class="empty-dash">Nothing produced yet. Ask an agent to get to work — results land here.</div>';
+            return;
+        }
+        box.innerHTML = items.map(r => {
+            const cfg = agents[r.agent_name] || {};
+            return `<div class="approval-card">
+                <div class="ap-head">
+                    ${avatarHtml(cfg.name || r.agent_name, 'avatar-sm')}
+                    <span class="ap-agent">${esc(cfg.name || r.agent_name)}</span>
+                    <span class="ap-time">${relTime(r.timestamp)}</span>
+                </div>
+                <div class="res-title">${esc(r.title)}</div>
+                <div class="ap-text">${mdLite(r.summary || '')}</div>
+            </div>`;
+        }).join('');
+    } catch(e){ box.innerHTML = '<div class="empty-dash">Could not load results.</div>'; }
+}
+
+/* ---- Home pulse: digest + spend + pause-all ---- */
+async function loadPulse(){
+    if (!currentTeam) return;
+    const bar = document.getElementById('pulse-bar');
+    let digestHtml = '', spendHtml = '';
+    try {
+        const names = Object.keys(agents);
+        const digests = (await Promise.all(names.map(n =>
+            api('/agent/' + encodeURIComponent(n) + '/digest').catch(() => null)
+        ))).filter(d => d && d.digest && d.digest.summary);
+        digests.sort((a,b) => (b.digest.timestamp||0) - (a.digest.timestamp||0));
+        const latest = digests.slice(0, 3).map(d => {
+            const s = d.digest.summary || {};
+            const did = (s.did || []).slice(0,2).map(x => `<li>${esc(x)}</li>`).join('');
+            return `<div class="pulse-item"><b>${esc((agents[d.agent]||{}).name || d.agent)}</b>${s.headline ? ` — ${esc(s.headline)}` : ''}${did ? `<ul>${did}</ul>` : ''}</div>`;
+        }).join('');
+        digestHtml = latest
+            ? `<div class="pulse-card pulse-digest"><div class="pulse-label">Latest from your team</div>${latest}</div>`
+            : '';
+    } catch(e){}
+    try {
+        const budget = await api('/teams/' + encodeURIComponent(currentTeam) + '/budget');
+        const spent = budget.spent_usd || 0;
+        const cap = budget.limit_usd || 0;
+        spendHtml = `<div class="pulse-card"><div class="pulse-label">Spend today</div>
+            <div class="pulse-big">$${spent.toFixed(2)}${cap ? ` <span class="pulse-cap">of $${cap.toFixed(0)} cap</span>` : ''}</div></div>`;
+    } catch(e){}
+    const anyPaused = Object.keys(agents).length && names_paused();
+    const pauseBtn = `<button class="btn btn-sm ${anyPaused ? 'btn-approve' : 'btn-soft'}" id="pause-all-btn" onclick="togglePauseAll()">${anyPaused ? 'Resume all' : 'Pause all'}</button>`;
+    bar.innerHTML = `<div class="pulse-row">${digestHtml}${spendHtml}<div class="pulse-card pulse-actions">${pauseBtn}</div></div>`;
+
+    // Empty-state guidance: team exists but has produced nothing and has no
+    // open work — nudge the owner toward a first conversation.
+    const hint = document.getElementById('home-hint');
+    try {
+        const names2 = Object.keys(agents);
+        const [res, tsk, apv] = await Promise.all([
+            api('/results?team_id=' + encodeURIComponent(currentTeam) + '&limit=1'),
+            api('/tasks?team_id=' + encodeURIComponent(currentTeam)),
+            api('/approvals?team_id=' + encodeURIComponent(currentTeam)),
+        ]);
+        const openWork = (tsk.tasks || []).some(t => t.status !== 'done');
+        const idle = names2.length && !(res.results || []).length && !openWork && !(apv.pending_count || 0);
+        if (idle){
+            const first = names2[0];
+            const label = (agents[first] && agents[first].name) || first;
+            hint.innerHTML = `<div class="hint-card">
+                <span class="hint-text">Your team is standing by. Not sure where to start?</span>
+                <button class="hint-chip" onclick="askAgent('${esc(first)}','Give me a status update on your work')">Ask ${esc(label)} for a status update</button>
+            </div>`;
+        } else hint.innerHTML = '';
+    } catch(e){ hint.innerHTML = ''; }
+}
+function askAgent(name, prefill){
+    openChat(name);
+    if (prefill) document.getElementById('chat-input').value = prefill;
+}
+function names_paused(){
+    return Object.keys(agentStates).some(n => agentStates[n] === 'paused');
+}
+async function togglePauseAll(){
+    if (!currentTeam) return;
+    const btn = document.getElementById('pause-all-btn');
+    const pausing = btn && btn.textContent.includes('Pause');
+    btn && (btn.disabled = true);
+    try {
+        await api('/teams/' + encodeURIComponent(currentTeam) + (pausing ? '/pause' : '/resume'),
+                  {method:'POST', body: JSON.stringify({})});
+        toast(pausing ? 'Team paused.' : 'Team resumed.');
+    } catch(e){ toast(pausing ? 'Could not pause.' : 'Could not resume.'); }
+    loadPulse();
+}
+
+/* ================= Agent chat ================= */
+async function openChat(name){
+    chatAgent = name;
+    const cfg = agents[name] || {};
+    document.getElementById('chat-avatar').outerHTML = avatarHtml(cfg.name || name, 'avatar-md').replace('class="avatar', 'id="chat-avatar" class="avatar');
+    document.getElementById('chat-name').textContent = cfg.name || name;
+    go('chat');
+    renderChatStatus();
+    await loadChatHistory();
+    document.getElementById('chat-input').focus();
+}
+function renderChatStatus(){
+    if (!chatAgent) return;
+    const [cls, label] = statusOf(chatAgent);
+    document.getElementById('chat-status').innerHTML = `<span class="a-dot ${cls}" style="display:inline-block"></span> ${label}`;
+}
+async function loadChatHistory(){
+    try {
+        // The focused owner channel: only messages the agent deliberately sent
+        // (owner_out via message_owner) and what the owner typed (owner_in).
+        const d = await api(`/agent/${encodeURIComponent(chatAgent)}/chat`);
+        const box = document.getElementById('chat-messages');
+        box.innerHTML = '';
+        const msgs = d.messages || [];
+        if (!msgs.length) box.innerHTML = `<div class="msg sys"><div class="bubble">Say hi — ${esc((agents[chatAgent]||{}).name || chatAgent)} is ready.</div></div>`;
+        else msgs.forEach(m => appendChatMsg({role: m.role === 'owner_in' ? 'user' : 'assistant', content: m.content}));
+    } catch(e){}
+}
+function appendChatMsg(m){
+    const box = document.getElementById('chat-messages');
+    // Remove the "say hi" placeholder once real messages exist.
+    if (box.querySelector('.msg.sys .bubble') && box.children.length === 1 && box.textContent.includes('Say hi')) box.innerHTML = '';
+    const role = m.role;
+    const div = document.createElement('div');
+    if (role === 'user'){
+        div.className = 'msg me';
+        div.innerHTML = '<div class="bubble"></div>';
+    } else if (role === 'assistant'){
+        div.className = 'msg them';
+        div.innerHTML = `${avatarHtml((agents[chatAgent]||{}).name || chatAgent, 'avatar-sm m-avatar')}<div class="bubble"></div>`;
+        div.querySelector('.bubble').innerHTML = mdLite(m.content || '');
+        box.appendChild(div); box.scrollTop = box.scrollHeight;
+        return;
+    } else {
+        div.className = 'msg sys';
+        div.innerHTML = '<div class="bubble"></div>';
+    }
+    div.querySelector('.bubble').textContent = m.content || '';
+    box.appendChild(div); box.scrollTop = box.scrollHeight;
+}
+function chatKey(e){ if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendAgentMsg(); } }
+async function sendAgentMsg(){
+    const inp = document.getElementById('chat-input');
+    const msg = inp.value.trim(); if (!msg || !chatAgent) return;
+    inp.value = ''; inp.style.height = 'auto';
+    appendChatMsg({role:'user', content: msg});
+    try {
+        // If the agent is waiting on a human answer, this message IS the answer;
+        // otherwise it goes through the owner chat channel (agent replies via
+        // its message_owner tool — background work stays invisible).
+        let ok = false;
+        if (agentStates[chatAgent] === 'asking_human'){
+            const r = await api(`/agent/${encodeURIComponent(chatAgent)}/human_response`, {method:'POST', body: JSON.stringify({response: msg})});
+            ok = !r.error;
+        }
+        if (!ok) {
+            lastChatEcho = {agent: chatAgent, text: msg, t: Date.now()};
+            await api(`/agent/${encodeURIComponent(chatAgent)}/chat`, {method:'POST', body: JSON.stringify({message: msg, from: (user && user.name) || 'you'})});
+        }
+        agentStates[chatAgent] = 'busy'; renderChatStatus(); renderAgentGrid();
+    } catch(e){ toast('Message could not be sent.'); }
+}
+
+/* ================= Wire-up ================= */
+document.getElementById('nav-signout').onclick = signOut;
+document.getElementById('nav-newteam').onclick = () => go('choice');
+document.getElementById('auth-name').addEventListener('keydown', e => { if(e.key==='Enter') doAuth(); });
+document.getElementById('auth-email').addEventListener('keydown', e => { if(e.key==='Enter') doAuth(); });
+document.getElementById('auth-pass').addEventListener('keydown', e => { if(e.key==='Enter') doAuth(); });
+
+(async function boot(){
+    if (user) await afterAuth();
+    else go('auth');
+})();
+</script>
+</body>
+</html>

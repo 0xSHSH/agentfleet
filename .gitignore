@@ -1,0 +1,41 @@
+__pycache__/
+.DS_Store
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Secrets / local env
+.env
+
+# Runtime data (auto-generated)
+data/*/.hermes/
+data/*/*.db
+data/*/*.db-shm
+data/*/*.db-wal
+data/monitoring.db
+data/config_backups/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+
+# Local agent runtime state
+.claude/
+
+scratch/
+.impeccable/
+
+# Personal dev scripts / runtime cruft (kept local, not published)
+seed_team.py
+wakeup_log.txt
+notes
+
+todo
