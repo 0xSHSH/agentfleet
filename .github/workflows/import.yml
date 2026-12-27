@@ -45,12 +45,22 @@ jobs:
                   assert not p.locator('#auth-pass').count()
                   assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
                   p.screenshot(path=f'shots/{name}.png',full_page=True)
+                  assert p.locator('html').get_attribute('data-theme') == 'dark'
+                  p.locator('#s-auth .af-theme').click()
+                  p.reload()
+                  assert p.locator('html').get_attribute('data-theme') == 'light'
+                  p.screenshot(path=f'shots/light-{name}.png',full_page=True)
+                  p.locator('#s-auth .af-theme').click()
                   p.evaluate("""() => {
                     user={name:'Shanmukh'};
                     teams=[{id:'a',name:'Product research',agent_count:4},{id:'b',name:'Launch studio',agent_count:3},{id:'c',name:'Quality assurance',agent_count:5}];
                     go('choice');renderMyTeams()
                   }""")
                   p.screenshot(path=f'shots/teams-{name}.png',full_page=True)
+                  p.locator('#topnav .af-theme').click()
+                  assert p.locator('html').get_attribute('data-theme') == 'light'
+                  p.locator('#topnav .af-theme').click()
+                  assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
                   p.fill('#fleet-filter','STUDIO')
                   assert p.locator('button.team-row').count()==1
                   assert '3 agents' in p.inner_text('#fleet-count')
@@ -69,7 +79,7 @@ jobs:
             shots/*.png
             dist/*.whl
   screenshots:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message != 'Publish AgentFleet preview 1'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message != 'Publish AgentFleet preview 2'
     needs: verify
     runs-on: ubuntu-latest
     permissions:
@@ -90,7 +100,7 @@ jobs:
           git commit -m 'Refresh verified browser screenshots'
           git push origin HEAD:main
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Publish AgentFleet preview 1'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Publish AgentFleet preview 2'
     needs: verify
     runs-on: ubuntu-latest
     permissions:
@@ -112,4 +122,4 @@ jobs:
           cd preview/dist
           sha256sum *.whl *.zip > SHA256SUMS
           sha256sum -c SHA256SUMS
-          gh release create v0.6.0-preview.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'AgentFleet · Preview 1' --notes 'AgentFleet by Shanmukh Sharma. Python 3.11+, new workspace, team search, operator dashboard and CLI. See README for setup. Browser checks use sample data. Live model access requires provider configuration.' *.whl *.zip SHA256SUMS
+          gh release create v0.6.0-preview.2 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'AgentFleet · Preview 2' --notes 'AgentFleet by Shanmukh Sharma. Python 3.11+, dark and light themes, revised typography, team search, operator dashboard and CLI. See README for setup. Browser checks use sample data. Live model access requires provider configuration.' *.whl *.zip SHA256SUMS
