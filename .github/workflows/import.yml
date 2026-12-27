@@ -1,0 +1,20 @@
+name: Import pinned source
+on:
+  push:
+    paths: ['.github/workflows/import.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          test ! -e pyproject.toml
+          git fetch --depth=1 https://github.com/CyberTron957/agent-teams.git 0104849559582f5237b3e119a5e7ee0ba06e2c02
+          git archive FETCH_HEAD | tar -x --exclude='.github' --exclude='.gitmodules'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Import Agent Teams 0104849 with original MIT license'
+          git push origin HEAD:main
