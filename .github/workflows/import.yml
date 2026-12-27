@@ -23,6 +23,8 @@ jobs:
           pip wheel --no-deps . -w dist
           unzip -l dist/*.whl | grep dashboard/advanced.html
           unzip -l dist/*.whl | grep dashboard/index.html
+          pip install playwright pytest pyyaml
+          python -m pytest -q tests/test_commands_parse.py tests/test_loop_detector.py
           pip install playwright
           playwright install chromium
       - name: Exercise desktop and phone layouts
@@ -67,7 +69,7 @@ jobs:
             shots/*.png
             dist/*.whl
   screenshots:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message != 'Publish AgentFleet preview 1'
     needs: verify
     runs-on: ubuntu-latest
     permissions:
@@ -87,3 +89,27 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Refresh verified browser screenshots'
           git push origin HEAD:main
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Publish AgentFleet preview 1'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: agentfleet-preview
+          path: preview
+      - name: Publish checked wheel and source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -s docs/screens/desktop.png
+          git archive --format=zip --prefix=AgentFleet/ -o preview/dist/AgentFleet-Source.zip HEAD
+          cd preview/dist
+          sha256sum *.whl *.zip > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          gh release create v0.6.0-preview.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'AgentFleet · Preview 1' --notes 'AgentFleet by Shanmukh Sharma. Python 3.11+, new workspace, team search, operator dashboard and CLI. See README for setup. Browser checks use sample data. Live model access requires provider configuration.' *.whl *.zip SHA256SUMS
