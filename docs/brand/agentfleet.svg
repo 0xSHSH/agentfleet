@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+<title id="title">AgentFleet — three ships in formation</title>
+<defs>
+<linearGradient id="base" x2=".7" y2="1"><stop stop-color="#203155"/><stop offset="1" stop-color="#080d20"/></linearGradient>
+<linearGradient id="wing" x2=".2" y2="1"><stop stop-color="#b6fff4"/><stop offset="1" stop-color="#22ccca"/></linearGradient>
+</defs>
+<rect x="5" y="5" width="246" height="246" rx="62" fill="url(#base)" stroke="#364667" stroke-width="3"/>
+<path fill="url(#wing)" d="M128 35 184 154 128 124 72 154Z"/>
+<path fill="#08879c" d="M128 35 184 154 128 124Z"/>
+<path fill="#a69bff" d="M64 141 89 194 64 181 30 199ZM192 141 226 199 192 181 167 194Z"/>
+<path fill="#f4faff" d="M128 148 144 157 128 216 112 157Z"/>
+</svg>
