@@ -186,3 +186,10 @@ python -m pip wheel --no-deps . -w dist
 [GitHub Actions](https://github.com/0xSHSH/agentfleet/actions) checks the wheel contents, exercises the dashboard at desktop and mobile sizes and captures screenshots. These checks use sample data. They do not call a paid model or validate live provider credentials.
 
 <p align="center"><img src="docs/brand/agentfleet.svg" width="72" alt="AgentFleet"><br><b>AgentFleet · Shanmukh Sharma</b><br><a href="https://github.com/0xSHSH/agentfleet/issues">Report an issue</a> · <a href="LICENSE">MIT license and copyright notices</a></p>
+
+
+---
+
+If you found this repository useful, you can support [Shanmukh Sharma’s open-source work](https://buymeacoffee.com/shanmukhsharma).
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=000000)](https://buymeacoffee.com/shanmukhsharma)
